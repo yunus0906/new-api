@@ -22,16 +22,14 @@ import { ArrowRight, BookOpen } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
+import { SplitText } from '@/components/ui/split-text'
 import { useStatus } from '@/hooks/use-status'
-
-import { HeroTerminalDemo } from '../hero-terminal-demo'
 
 interface HeroProps {
   className?: string
   isAuthenticated?: boolean
 }
 
-// Stylized three-dots indicator representing "More"
 const MoreIcon = () => (
   <svg
     className='text-muted-foreground/60 group-hover:text-foreground size-6 shrink-0 transition-colors'
@@ -45,6 +43,12 @@ const MoreIcon = () => (
   </svg>
 )
 
+const appPillClassName =
+  'group text-foreground/80 hover:border-border hover:bg-muted/30 hover:text-foreground border-border/40 bg-muted/15 flex items-center gap-3 rounded-full border px-5 py-2.5 text-sm font-medium transition-colors duration-200'
+
+const outlineButtonClassName =
+  'group border-border/50 hover:border-border hover:bg-muted/50 inline-flex h-11 items-center gap-1.5 rounded-lg px-5 text-sm font-medium'
+
 export function Hero(props: HeroProps) {
   const { t } = useTranslation()
   const { status } = useStatus()
@@ -57,7 +61,7 @@ export function Hero(props: HeroProps) {
       return (
         <Button
           variant='outline'
-          className='group border-border/50 hover:border-border hover:bg-muted/50 inline-flex h-11 items-center gap-1.5 rounded-lg px-5 text-sm font-medium'
+          className={outlineButtonClassName}
           render={
             <a href={docsUrl} target='_blank' rel='noopener noreferrer' />
           }
@@ -70,7 +74,7 @@ export function Hero(props: HeroProps) {
     return (
       <Button
         variant='outline'
-        className='group border-border/50 hover:border-border hover:bg-muted/50 inline-flex h-11 items-center gap-1.5 rounded-lg px-5 text-sm font-medium'
+        className={outlineButtonClassName}
         render={<Link to={docsUrl} />}
       >
         <BookOpen className='text-muted-foreground/80 group-hover:text-foreground size-4 transition-colors duration-200' />
@@ -80,31 +84,18 @@ export function Hero(props: HeroProps) {
   }
 
   return (
-    <section className='relative z-10 overflow-hidden px-6 pt-24 pb-16 md:pt-32 md:pb-24 lg:pt-36 lg:pb-28'>
-      {/* Radial gradient background */}
-      <div
-        aria-hidden
-        className='pointer-events-none absolute inset-0 -z-10 opacity-25 dark:opacity-[0.12]'
-        style={{
-          background: [
-            'radial-gradient(ellipse 60% 50% at 20% 20%, oklch(0.72 0.18 250 / 80%) 0%, transparent 70%)',
-            'radial-gradient(ellipse 50% 40% at 80% 15%, oklch(0.65 0.15 200 / 60%) 0%, transparent 70%)',
-            'radial-gradient(ellipse 40% 35% at 40% 80%, oklch(0.70 0.12 280 / 40%) 0%, transparent 70%)',
-          ].join(', '),
-        }}
-      />
-      {/* Grid pattern */}
-      <div
-        aria-hidden
-        className='absolute inset-0 -z-10 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_30%,black_20%,transparent_100%)] bg-[size:4rem_4rem] opacity-[0.08]'
-      />
-
-      <div className='mx-auto grid max-w-6xl grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-8'>
-        {/* Left Column: Title, description, action buttons and application support */}
-        <div className='flex flex-col items-start text-left lg:col-span-6'>
-          {/* Top Pill Badge */}
+    <section
+      id='home'
+      data-panel='home'
+      /* On md+ the deck snaps page-by-page, so a panel must never be taller
+       * than the viewport — otherwise the snap point strands the overflow.
+       * Panels scroll inside themselves instead; mobile keeps free scrolling. */
+      className='relative flex min-h-[100svh] snap-start flex-col px-6 pb-24 md:h-[100svh] md:overflow-y-auto md:pb-10'
+    >
+      <div className='mx-auto flex w-full max-w-6xl flex-1 flex-col pt-[var(--home-top)] pr-3 md:pr-16 lg:pr-20'>
+        <div data-topo-pulse className='max-w-3xl'>
           <div
-            className='landing-animate-fade-up mb-5 inline-flex items-center gap-1.5 rounded-full border border-blue-500/20 bg-blue-500/5 px-3 py-1.5 text-[11px] font-medium text-blue-600 opacity-0 shadow-xs dark:border-blue-400/20 dark:bg-blue-400/5 dark:text-blue-400'
+            className='landing-animate-fade-up mb-6 inline-flex items-center gap-2 rounded-full border border-blue-500/25 bg-blue-500/[0.06] px-3 py-1.5 text-[11px] font-medium text-blue-600 opacity-0 dark:border-blue-400/25 dark:bg-blue-400/[0.06] dark:text-blue-300'
             style={{ animationDelay: '0ms' }}
           >
             <span className='relative flex size-1.5'>
@@ -114,19 +105,28 @@ export function Hero(props: HeroProps) {
             <span>{t('AI Application Infrastructure Foundation')}</span>
           </div>
 
-          <h1
-            className='landing-animate-fade-up text-[clamp(2.25rem,4.5vw,3.25rem)] leading-[1.15] font-bold tracking-tight'
-            style={{ animationDelay: '60ms' }}
-          >
-            {t('Unified API Gateway for')}
-            <br />
-            <span className='bg-gradient-to-r from-blue-400 via-violet-400 to-purple-500 bg-clip-text text-transparent'>
-              {t('Vast Range of AI Models')}
+          <h1 className='w-full text-[clamp(1.75rem,7.2vw,2.75rem)] leading-[1.12] font-bold tracking-[-0.03em] text-balance md:text-[clamp(3rem,4.8vw,4.25rem)] md:leading-[1.04]'>
+            <SplitText
+              as='span'
+              className='block'
+              text={t('Unified API Gateway for')}
+              splitType='chars'
+              effect='rise'
+              mask
+              startDelay={120}
+              delay={32}
+              duration={1.1}
+            />
+            <span className='landing-accent-reveal mt-1 block w-fit'>
+              <span className='landing-accent-ink'>
+                {t('Vast Range of AI Models')}
+              </span>
             </span>
           </h1>
+
           <p
-            className='landing-animate-fade-up text-muted-foreground/80 mt-5 max-w-xl text-base leading-relaxed opacity-0 md:text-[15px]'
-            style={{ animationDelay: '120ms' }}
+            className='landing-animate-fade-up text-muted-foreground mt-6 max-w-xl text-[15px] leading-[1.7] opacity-0 md:text-[17px]'
+            style={{ animationDelay: '700ms' }}
           >
             {t(
               'Access a vast selection of models via a standard, unified API protocol. Power AI applications, manage digital assets, and connect the Future.'
@@ -135,7 +135,7 @@ export function Hero(props: HeroProps) {
 
           <div
             className='landing-animate-fade-up mt-8 flex flex-wrap items-center gap-3 opacity-0'
-            style={{ animationDelay: '180ms' }}
+            style={{ animationDelay: '900ms' }}
           >
             {props.isAuthenticated ? (
               <>
@@ -168,49 +168,58 @@ export function Hero(props: HeroProps) {
               </>
             )}
           </div>
+        </div>
 
-          {/* Supported Apps (参考图二样式，进行卡片化和信息扩充设计，增加视觉高度) */}
+        <div
+          className='landing-animate-fade-up relative mt-12 w-full max-w-xl opacity-0'
+          style={{ animationDelay: '1200ms' }}
+        >
+          {/* Local scrim: the terrain passes behind this block, and small type
+           * over contour lines reads as noise otherwise. */}
           <div
-            className='landing-animate-fade-up mt-10 w-full max-w-xl opacity-0'
-            style={{ animationDelay: '240ms' }}
-          >
-            <div className='mb-4 flex flex-col gap-1'>
-              <span className='text-muted-foreground/50 text-[10px] font-bold tracking-[0.15em] uppercase'>
+            aria-hidden
+            className='pointer-events-none absolute -inset-6'
+            style={{
+              background:
+                'radial-gradient(ellipse 100% 100% at 32% 50%, var(--background) 0%, transparent 72%)',
+            }}
+          />
+          <div className='relative'>
+            <div className='mb-3.5 flex flex-col gap-1'>
+              <span className='text-muted-foreground/60 text-[10px] font-semibold tracking-[0.16em] uppercase'>
                 {t('Supported Applications')}
               </span>
-              <p className='text-muted-foreground/60 text-xs leading-relaxed'>
+              <p className='text-muted-foreground/70 text-[11.5px] leading-relaxed'>
                 {t(
                   'Supports one-click configuration and perfectly adapts to NewAPI multi-protocol configuration.'
                 )}
               </p>
             </div>
             <div className='flex flex-wrap items-center gap-3'>
-              {/* Cherry Studio */}
               <a
                 href='https://cherry-ai.com'
                 target='_blank'
                 rel='noopener noreferrer'
-                className='group border-border/40 bg-muted/15 text-foreground/80 hover:border-border hover:bg-muted/30 hover:text-foreground flex items-center gap-3 rounded-full border px-5 py-2.5 text-sm font-medium shadow-[0_1px_2.5px_rgba(0,0,0,0.01)] backdrop-blur-xs transition-all duration-300 hover:scale-[1.02]'
+                className={appPillClassName}
               >
                 <CherryStudio.Color size={24} className='shrink-0' />
                 <span>Cherry Studio</span>
               </a>
 
-              {/* CC Switch */}
               <a
                 href='https://ccswitch.io'
                 target='_blank'
                 rel='noopener noreferrer'
-                className='group border-border/40 bg-muted/15 text-foreground/80 hover:border-border hover:bg-muted/30 hover:text-foreground flex items-center gap-3 rounded-full border px-5 py-2.5 text-sm font-medium shadow-[0_1px_2.5px_rgba(0,0,0,0.01)] backdrop-blur-xs transition-all duration-300 hover:scale-[1.02]'
+                className={appPillClassName}
               >
                 <img
                   src='https://ccswitch.io/favicon.png'
                   alt='CC Switch'
                   className='size-6 shrink-0 rounded-md object-contain'
-                  onError={(e) => {
-                    // Fallback to a styled text avatar if the remote favicon fails to load in sandbox or local environments
-                    e.currentTarget.style.display = 'none'
-                    const fallback = e.currentTarget.nextSibling as HTMLElement
+                  onError={(event) => {
+                    event.currentTarget.style.display = 'none'
+                    const fallback = event.currentTarget
+                      .nextSibling as HTMLElement | null
                     if (fallback) fallback.style.display = 'flex'
                   }}
                 />
@@ -223,21 +232,12 @@ export function Hero(props: HeroProps) {
                 <span>CC Switch</span>
               </a>
 
-              {/* "更多" */}
-              <div className='group border-border/40 bg-muted/15 text-foreground/55 hover:border-border hover:bg-muted/30 hover:text-foreground flex cursor-default items-center gap-2.5 rounded-full border px-5 py-2.5 text-sm font-medium shadow-[0_1px_2.5px_rgba(0,0,0,0.01)] backdrop-blur-xs transition-all duration-300 hover:scale-[1.02]'>
+              <div className='group text-foreground/55 hover:border-border hover:bg-muted/30 hover:text-foreground border-border/40 bg-muted/15 flex cursor-default items-center gap-2.5 rounded-full border px-5 py-2.5 text-sm font-medium transition-colors duration-200'>
                 <MoreIcon />
                 <span>{t('More Apps')}</span>
               </div>
             </div>
           </div>
-        </div>
-
-        {/* Right Column: Hero Terminal API Demo */}
-        <div
-          className='landing-animate-fade-up flex w-full justify-center opacity-0 lg:col-span-6'
-          style={{ animationDelay: '320ms' }}
-        >
-          <HeroTerminalDemo className='mt-8 lg:mt-0' />
         </div>
       </div>
     </section>

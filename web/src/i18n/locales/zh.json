@@ -7818,6 +7818,10 @@
     "Zhipu V4": "智谱 V4",
     "Zoom": "缩放",
     "Plugin routes": "插件路由",
-    "{{on}} of {{total}} on": "已开启 {{on}}/{{total}}"
+    "{{on}} of {{total}} on": "已开启 {{on}}/{{total}}",
+    "Sections": "页面分区",
+    "One endpoint for every model and capability": "一个端点，接入全部模型与能力",
+    "Route requests to the upstream services you already use, with one protocol, one bill, and one set of controls.": "沿用同一套协议、计费与管控，把请求路由到你已经在用的上游服务。",
+    "Browse the model catalog to see what is available.": "前往模型目录查看当前可用的模型。"
   }
 }

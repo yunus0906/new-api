@@ -7818,6 +7818,10 @@
     "Zhipu V4": "Zhipu V 4",
     "Zoom": "ズーム",
     "Plugin routes": "プラグインルート",
-    "{{on}} of {{total}} on": "{{total}} 件中 {{on}} 件オン"
+    "{{on}} of {{total}} on": "{{total}} 件中 {{on}} 件オン",
+    "Sections": "セクション",
+    "One endpoint for every model and capability": "すべてのモデルと機能を 1 つのエンドポイントに",
+    "Route requests to the upstream services you already use, with one protocol, one bill, and one set of controls.": "使い慣れた上流サービスへ、単一のプロトコル・請求・管理のもとでリクエストを振り分けます。",
+    "Browse the model catalog to see what is available.": "モデルカタログで利用可能なモデルをご確認ください。"
   }
 }

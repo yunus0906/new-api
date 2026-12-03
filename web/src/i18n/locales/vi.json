@@ -7818,6 +7818,10 @@
     "Zhipu V4": "Zhipu V4",
     "Zoom": "Zoom",
     "Plugin routes": "Tuyến của plugin",
-    "{{on}} of {{total}} on": "Đã bật {{on}}/{{total}}"
+    "{{on}} of {{total}} on": "Đã bật {{on}}/{{total}}",
+    "Sections": "Các phần",
+    "One endpoint for every model and capability": "Một điểm cuối cho mọi mô hình và khả năng",
+    "Route requests to the upstream services you already use, with one protocol, one bill, and one set of controls.": "Định tuyến yêu cầu đến các nhà cung cấp bạn đang dùng, với một giao thức, một hoá đơn và một bộ kiểm soát.",
+    "Browse the model catalog to see what is available.": "Xem danh mục mô hình để biết những gì đang có sẵn."
   }
 }

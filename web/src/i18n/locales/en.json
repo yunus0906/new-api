@@ -7818,6 +7818,10 @@
     "Zhipu V4": "Zhipu V4",
     "Zoom": "Zoom",
     "Plugin routes": "Plugin routes",
-    "{{on}} of {{total}} on": "{{on}} of {{total}} on"
+    "{{on}} of {{total}} on": "{{on}} of {{total}} on",
+    "Sections": "Sections",
+    "One endpoint for every model and capability": "One endpoint for every model and capability",
+    "Route requests to the upstream services you already use, with one protocol, one bill, and one set of controls.": "Route requests to the upstream services you already use, with one protocol, one bill, and one set of controls.",
+    "Browse the model catalog to see what is available.": "Browse the model catalog to see what is available."
   }
 }
