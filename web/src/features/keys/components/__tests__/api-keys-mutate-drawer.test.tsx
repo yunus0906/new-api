@@ -17,6 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import type { ApiKey } from '../../types'
@@ -64,6 +65,10 @@ function installApiFixtures(createdPayloads: Array<Record<string, unknown>>) {
               auto: { desc: 'Automatic routing', ratio: 'auto' },
               default: { desc: 'Standard access', ratio: 1 },
               vip: { desc: 'Priority access', ratio: 2 },
+              'openai-gpt': { desc: 'OpenAI models', ratio: 1 },
+              'claude-pro': { desc: 'Claude models', ratio: 1 },
+              'deepseek-chat': { desc: 'DeepSeek models', ratio: 1 },
+              'gemini-pro': { desc: 'Gemini models', ratio: 1 },
             },
           },
         }
@@ -109,6 +114,10 @@ async function renderCreateDrawer(): Promise<void> {
         auto: { desc: 'Automatic routing', ratio: 'auto' },
         default: { desc: 'Standard access', ratio: 1 },
         vip: { desc: 'Priority access', ratio: 2 },
+        'openai-gpt': { desc: 'OpenAI models', ratio: 1 },
+        'claude-pro': { desc: 'Claude models', ratio: 1 },
+        'deepseek-chat': { desc: 'DeepSeek models', ratio: 1 },
+        'gemini-pro': { desc: 'Gemini models', ratio: 1 },
       },
     },
     { updatedAt: freshAt }
@@ -154,7 +163,7 @@ function findButton(text: string, required = true): HTMLButtonElement | null {
 }
 
 function getControlByLabel(labelText: 'Name' | 'Quantity'): HTMLInputElement
-function getControlByLabel(labelText: 'Group'): HTMLButtonElement
+function getControlByLabel(labelText: 'Group' | 'Vendor'): HTMLButtonElement
 function getControlByLabel(labelText: 'Auto group order'): HTMLElement
 function getControlByLabel(labelText: string): HTMLElement {
   const label = [...document.querySelectorAll<HTMLLabelElement>('label')].find(
@@ -193,6 +202,12 @@ function selectComboboxOption(
     throw new Error(`Expected option containing "${optionDescription}"`)
   }
   fireEvent.click(option)
+}
+
+async function selectVendorOption(vendorLabel: string): Promise<void> {
+  const user = userEvent.setup()
+  await user.click(getControlByLabel('Vendor'))
+  await user.click(await screen.findByRole('option', { name: vendorLabel }))
 }
 
 afterEach(() => {
@@ -402,6 +417,52 @@ describe('API key expiry across editing sessions', () => {
       expect(payloads[0]?.expired_time).toBe(-1)
     }
   )
+})
+
+describe('API keys mutate drawer vendor filter', () => {
+  test('shows only the chosen vendor groups while keeping default and auto', async () => {
+    installApiFixtures([])
+    await renderCreateDrawer()
+
+    await selectVendorOption('Domestic models')
+    expect(
+      document.body.textContent?.includes(
+        'Includes DeepSeek, Kimi, Zhipu GLM, and MiniMax'
+      )
+    ).toBe(true)
+
+    fireEvent.click(getControlByLabel('Group'))
+    const optionTexts = [
+      ...document.querySelectorAll<HTMLElement>('[data-slot="command-item"]'),
+    ].map((item) => item.textContent ?? '')
+
+    expect(optionTexts.some((text) => text.includes('default'))).toBe(true)
+    expect(optionTexts.some((text) => text.includes('auto'))).toBe(true)
+    expect(optionTexts.some((text) => text.includes('deepseek-chat'))).toBe(
+      true
+    )
+    expect(optionTexts.some((text) => text.includes('claude-pro'))).toBe(false)
+    expect(optionTexts.some((text) => text.includes('openai-gpt'))).toBe(false)
+    expect(optionTexts.some((text) => text.includes('gemini-pro'))).toBe(false)
+  })
+
+  test('falls back to the default group when the chosen group is filtered out', async () => {
+    installApiFixtures([])
+    await renderCreateDrawer()
+
+    selectComboboxOption(getControlByLabel('Group'), 'Claude models')
+    expect(getControlByLabel('Group').textContent?.includes('claude-pro')).toBe(
+      true
+    )
+
+    await selectVendorOption('OpenAI')
+    expect(getControlByLabel('Group').textContent?.includes('default')).toBe(
+      true
+    )
+    expect(getControlByLabel('Group').textContent?.includes('claude-pro')).toBe(
+      false
+    )
+  })
 })
 
 describe('API keys mutate drawer user quota query switch', () => {

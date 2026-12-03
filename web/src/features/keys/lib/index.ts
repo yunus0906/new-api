@@ -26,4 +26,13 @@ export {
   getApiKeyFormDefaultValues,
   transformFormDataToPayload,
   transformApiKeyToFormDefaults,
+  buildApiKeyGroupUpdatePayload,
 } from './api-key-form'
+
+// ============================================================================
+// Vendor Filter Utilities
+// ============================================================================
+export {
+  filterApiKeyGroupsByVendor,
+  getApiKeyGroupVendor,
+} from './api-key-vendor'

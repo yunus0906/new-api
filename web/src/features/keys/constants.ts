@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { type StatusBadgeProps } from '@/components/status-badge'
+import type { StatusBadgeProps } from '@/components/status-badge'
 
 // ============================================================================
 // API Key Status Configuration
@@ -71,6 +71,45 @@ export const API_KEY_STATUS_OPTIONS = Object.values(API_KEY_STATUSES).map(
 // ============================================================================
 
 export const DEFAULT_GROUP = '' as const
+
+// ============================================================================
+// Vendor Filter (frontend-only group filter)
+// ============================================================================
+
+export const API_KEY_VENDOR_FILTERS = [
+  'all',
+  'openai',
+  'anthropic',
+  'domestic',
+  'other',
+] as const
+
+export type ApiKeyVendorFilter = (typeof API_KEY_VENDOR_FILTERS)[number]
+
+// labelKey / descriptionKey are i18n keys; render with t(config.labelKey).
+export const API_KEY_VENDOR_OPTIONS = [
+  {
+    value: 'openai',
+    labelKey: 'OpenAI',
+    descriptionKey: 'Select from the groups available for OpenAI / GPT',
+  },
+  {
+    value: 'anthropic',
+    labelKey: 'Anthropic',
+    descriptionKey: 'Select from the groups available for Anthropic / Claude',
+  },
+  {
+    value: 'domestic',
+    labelKey: 'Domestic models',
+    descriptionKey: 'Includes DeepSeek, Kimi, Zhipu GLM, and MiniMax',
+  },
+  {
+    value: 'other',
+    labelKey: 'Other',
+    descriptionKey:
+      'Includes Gemini, Grok, Antigravity, OpenCode, and mixed groups',
+  },
+] as const
 
 // ============================================================================
 // Error Messages (i18n keys: use t(ERROR_MESSAGES.xxx) when displaying)

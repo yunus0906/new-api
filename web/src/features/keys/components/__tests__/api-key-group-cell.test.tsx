@@ -16,13 +16,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { describe, expect, test } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { describe, expect, test, vi } from 'vitest'
 
 const { createInstance } = await import('i18next')
 const { I18nextProvider, initReactI18next } = await import('react-i18next')
-const { TooltipProvider } = await import('@/components/ui/tooltip')
 const { ApiKeyGroupCell } = await import('../api-key-group-cell')
 
 const i18n = createInstance()
@@ -34,6 +32,12 @@ await i18n.use(initReactI18next).init({
         Auto: 'Auto',
         'Cross-group': 'Cross-group',
         Ratio: 'Ratio',
+        'User Group': 'User Group',
+        Inherited: 'Inherited',
+        'Change group': 'Change group',
+        'Follow user group': 'Follow user group',
+        'Search...': 'Search...',
+        'No group found.': 'No group found.',
         'Automatically selects the best available group with circuit breaker mechanism':
           'Automatically selects the best available group with circuit breaker mechanism',
       },
@@ -41,24 +45,50 @@ await i18n.use(initReactI18next).init({
   },
 })
 
+const groupOptions = [
+  { value: 'default', label: 'default', desc: 'User group', ratio: 1 },
+  { value: 'vip', label: 'vip', desc: 'Priority group', ratio: 3 },
+  {
+    value: 'auto',
+    label: 'auto',
+    desc: 'Global automatic routing',
+    ratio: '自动',
+  },
+]
+
 function CellHarness(props: {
   group: string
   ratio?: number | string
   crossGroupRetry?: boolean
   shouldReduceMotion?: boolean
+  onGroupChange?: (group: string) => void
 }) {
   return (
     <I18nextProvider i18n={i18n}>
-      <TooltipProvider>
-        <ApiKeyGroupCell
-          group={props.group}
-          ratio={props.ratio}
-          crossGroupRetry={props.crossGroupRetry ?? false}
-          shouldReduceMotion={props.shouldReduceMotion ?? false}
-        />
-      </TooltipProvider>
+      <ApiKeyGroupCell
+        group={props.group}
+        ratio={props.ratio}
+        crossGroupRetry={props.crossGroupRetry ?? false}
+        shouldReduceMotion={props.shouldReduceMotion ?? false}
+        groupOptions={groupOptions}
+        onGroupChange={props.onGroupChange ?? (() => {})}
+      />
     </I18nextProvider>
   )
+}
+
+function getTrigger(): HTMLButtonElement {
+  return screen.getByRole('button')
+}
+
+function getCommandItem(label: string): HTMLElement {
+  const item = [
+    ...document.querySelectorAll<HTMLElement>('[data-slot="command-item"]'),
+  ].find((candidate) => candidate.textContent?.includes(label))
+  if (!item) {
+    throw new Error(`Expected command item containing "${label}"`)
+  }
+  return item
 }
 
 describe('API key group table cell', () => {
@@ -123,7 +153,7 @@ describe('API key group table cell', () => {
     }
   )
 
-  test('labels the user group multiplier as inherited without inventing a numeric value', async () => {
+  test('labels the user group multiplier as inherited without inventing a numeric value', () => {
     render(<CellHarness group='' />)
     expect(screen.getByText('User Group')).toBeInTheDocument()
     expect(screen.getByText('Inherited')).toBeInTheDocument()
@@ -132,23 +162,19 @@ describe('API key group table cell', () => {
       'rounded-full'
     )
     expect(screen.queryByText('1x')).not.toBeInTheDocument()
-    await userEvent.tab()
-    expect(await screen.findByText('Follow user group')).toBeVisible()
+    expect(getTrigger()).toHaveAttribute(
+      'title',
+      'Follow user group · Change group'
+    )
   })
 
-  test('keeps a long group name and exact multiplier available through keyboard focus', async () => {
+  test('keeps a long group name and exact multiplier available through the trigger title', () => {
     const groupName = 'production-with-a-very-long-custom-group-name'
     render(<CellHarness group={groupName} ratio={12.345678} />)
-    expect(
-      screen.getByText(groupName).closest('[data-slot="tooltip-trigger"]')
-    ).toHaveClass('max-w-50')
+    expect(screen.getByText(groupName)).toBeInTheDocument()
+    expect(getTrigger()).toHaveClass('max-w-50')
+    expect(getTrigger().getAttribute('title')).toContain(groupName)
     expect(screen.getByText('12.345678x')).toBeInTheDocument()
-    await userEvent.tab()
-    expect(
-      await screen.findByText(groupName, {
-        selector: '[data-slot="tooltip-content"]',
-      })
-    ).toBeVisible()
   })
 
   test('never turns a string-valued normal group ratio into an automatic multiplier', () => {
@@ -156,5 +182,31 @@ describe('API key group table cell', () => {
     expect(screen.getByText('vip')).toBeInTheDocument()
     expect(screen.queryByText('Auto')).not.toBeInTheDocument()
     expect(screen.queryByText('自动')).not.toBeInTheDocument()
+  })
+
+  test('opens the group list with multipliers and selects another group', () => {
+    const onGroupChange = vi.fn()
+    render(<CellHarness group='default' onGroupChange={onGroupChange} />)
+
+    fireEvent.click(getTrigger())
+    expect(getTrigger()).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText('Priority group')).toBeInTheDocument()
+    expect(getCommandItem('Priority group')).toHaveTextContent('3x')
+
+    fireEvent.click(getCommandItem('Priority group'))
+
+    expect(onGroupChange).toHaveBeenCalledWith('vip')
+    expect(getTrigger()).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  test('closes without an update when the current group is selected', () => {
+    const onGroupChange = vi.fn()
+    render(<CellHarness group='default' onGroupChange={onGroupChange} />)
+
+    fireEvent.click(getTrigger())
+    fireEvent.click(getCommandItem('default'))
+
+    expect(onGroupChange).not.toHaveBeenCalled()
+    expect(getTrigger()).toHaveAttribute('aria-expanded', 'false')
   })
 })

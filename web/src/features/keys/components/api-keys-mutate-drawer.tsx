@@ -52,6 +52,14 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
   Sheet,
   SheetClose,
   SheetContent,
@@ -79,8 +87,14 @@ import {
   getApiKey,
   getTokenAutoGroups,
 } from '../api'
-import { ERROR_MESSAGES, SUCCESS_MESSAGES } from '../constants'
 import {
+  API_KEY_VENDOR_OPTIONS,
+  ERROR_MESSAGES,
+  SUCCESS_MESSAGES,
+  type ApiKeyVendorFilter,
+} from '../constants'
+import {
+  filterApiKeyGroupsByVendor,
   getApiKeyFormSchema,
   type ApiKeyFormValues,
   getApiKeyFormDefaultValues,
@@ -268,6 +282,24 @@ export function ApiKeysMutateDrawer({
     isUpdate && currentRow ? `update:${currentRow.id}` : 'create'
   const isFormInitialized = initializedTarget === formTarget
   const selectedGroup = form.watch('group')
+  const selectedVendor = form.watch('vendor')
+  const filteredGroups = useMemo(
+    () => filterApiKeyGroupsByVendor(groups, selectedVendor),
+    [groups, selectedVendor]
+  )
+  const selectedVendorOption = API_KEY_VENDOR_OPTIONS.find(
+    (option) => option.value === selectedVendor
+  )
+  const vendorSelectItems = useMemo(
+    () => [
+      { value: 'all', label: t('All vendors') },
+      ...API_KEY_VENDOR_OPTIONS.map((option) => ({
+        value: option.value,
+        label: t(option.labelKey),
+      })),
+    ],
+    [t]
+  )
 
   // Correct group after groups load: if the form value is not in available groups, fall back
   useEffect(() => {
@@ -286,6 +318,23 @@ export function ApiKeysMutateDrawer({
       }
     }
   }, [groups, form, selectedGroup])
+
+  const handleVendorChange = (nextVendor: ApiKeyVendorFilter) => {
+    form.setValue('vendor', nextVendor)
+    const nextGroups = filterApiKeyGroupsByVendor(groups, nextVendor)
+    const currentGroup = form.getValues('group')
+    if (!currentGroup || nextGroups.some((g) => g.value === currentGroup)) {
+      return
+    }
+    const fallback =
+      nextGroups.find((g) => g.value === 'default')?.value ??
+      nextGroups[0]?.value
+    if (!fallback) return
+    form.setValue('group', fallback, { shouldValidate: true })
+    form.setValue('auto_groups_mode', 'inherit')
+    form.setValue('auto_groups', [])
+    form.setValue('cross_group_retry', fallback === 'auto')
+  }
 
   const onSubmit = async (data: ApiKeyFormValues) => {
     setIsSubmitting(true)
@@ -416,13 +465,51 @@ export function ApiKeysMutateDrawer({
 
               <FormField
                 control={form.control}
+                name='vendor'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('Vendor')}</FormLabel>
+                    <Select
+                      items={vendorSelectItems}
+                      value={field.value}
+                      onValueChange={(value) =>
+                        handleVendorChange(value as ApiKeyVendorFilter)
+                      }
+                    >
+                      <FormControl>
+                        <SelectTrigger className='w-full'>
+                          <SelectValue placeholder={t('All vendors')} />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent alignItemWithTrigger={false}>
+                        <SelectGroup>
+                          {vendorSelectItems.map((item) => (
+                            <SelectItem key={item.value} value={item.value}>
+                              {item.label}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                    {selectedVendorOption && (
+                      <FormDescription>
+                        {t(selectedVendorOption.descriptionKey)}
+                      </FormDescription>
+                    )}
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
                 name='group'
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>{t('Group')}</FormLabel>
                     <FormControl>
                       <ApiKeyGroupCombobox
-                        options={groups}
+                        options={filteredGroups}
                         value={field.value}
                         onValueChange={(group) => {
                           field.onChange(group)
