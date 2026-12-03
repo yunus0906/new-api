@@ -7818,6 +7818,10 @@
     "Zhipu V4": "Zhipu V4",
     "Zoom": "Zoom",
     "Plugin routes": "Маршруты плагина",
-    "{{on}} of {{total}} on": "Включено {{on}} из {{total}}"
+    "{{on}} of {{total}} on": "Включено {{on}} из {{total}}",
+    "Sections": "Разделы",
+    "One endpoint for every model and capability": "Одна точка входа для всех моделей и возможностей",
+    "Route requests to the upstream services you already use, with one protocol, one bill, and one set of controls.": "Направляйте запросы к уже используемым провайдерам с единым протоколом, биллингом и набором правил управления.",
+    "Browse the model catalog to see what is available.": "Откройте каталог моделей, чтобы увидеть доступные варианты."
   }
 }
