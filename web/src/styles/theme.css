@@ -176,6 +176,9 @@ For commercial licensing, please contact support@quantumnous.com
     var(--foreground) 16%,
     var(--background)
   );
+  /* Landing topography backdrop. The WebGL component takes its line colour as
+     a prop, so only the readability veil is a token here. */
+  --topo-veil: rgb(255 255 255 / 0.72);
 }
 
 .dark {
@@ -247,4 +250,5 @@ For commercial licensing, please contact support@quantumnous.com
     var(--foreground) 24%,
     var(--background)
   );
+  --topo-veil: rgb(8 10 14 / 0.62);
 }

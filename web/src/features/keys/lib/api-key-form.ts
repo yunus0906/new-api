@@ -21,7 +21,7 @@ import { z } from 'zod'
 
 import { parseQuotaFromDollars, quotaUnitsToDollars } from '@/lib/format'
 
-import { DEFAULT_GROUP } from '../constants'
+import { API_KEY_VENDOR_FILTERS, DEFAULT_GROUP } from '../constants'
 import type { ApiKey, ApiKeyFormData } from '../types'
 
 // ============================================================================
@@ -41,6 +41,7 @@ export function getApiKeyFormSchema(t: TFunction, maxAutoGroups = 5) {
       model_limits: z.array(z.string()),
       allow_ips: z.string().optional(),
       allow_user_quota_query: z.boolean(),
+      vendor: z.enum(API_KEY_VENDOR_FILTERS),
       group: z.string().optional(),
       auto_groups_mode: z.enum(['inherit', 'custom']),
       auto_groups: z.array(z.string()),
@@ -112,6 +113,7 @@ export const API_KEY_FORM_DEFAULT_VALUES: ApiKeyFormValues = {
   model_limits: [],
   allow_ips: '',
   allow_user_quota_query: true,
+  vendor: 'all',
   group: DEFAULT_GROUP,
   auto_groups_mode: 'inherit',
   auto_groups: [],
@@ -164,6 +166,32 @@ export function transformFormDataToPayload(
 }
 
 /**
+ * Build a full update payload that only changes the group of an API key.
+ *
+ * `PUT /api/token/` overwrites every submitted field, so the existing key data
+ * must be carried along. A non-Auto target clears the stored Auto snapshot and
+ * cross-group retry, matching the backend behavior.
+ */
+export function buildApiKeyGroupUpdatePayload(
+  apiKey: ApiKey,
+  group: string
+): ApiKeyFormData {
+  return {
+    name: apiKey.name,
+    remain_quota: apiKey.remain_quota,
+    expired_time: apiKey.expired_time,
+    unlimited_quota: apiKey.unlimited_quota,
+    model_limits_enabled: apiKey.model_limits_enabled,
+    model_limits: apiKey.model_limits ?? '',
+    allow_ips: apiKey.allow_ips ?? '',
+    allow_user_quota_query: !!apiKey.allow_user_quota_query,
+    group,
+    auto_groups: group === 'auto' ? (apiKey.auto_groups ?? []) : [],
+    cross_group_retry: group === 'auto',
+  }
+}
+
+/**
  * Transform API key data to form defaults
  */
 export function transformApiKeyToFormDefaults(
@@ -191,6 +219,7 @@ export function transformApiKeyToFormDefaults(
       : [],
     allow_ips: apiKey.allow_ips || '',
     allow_user_quota_query: !!apiKey.allow_user_quota_query,
+    vendor: 'all',
     group: apiKey.group || DEFAULT_GROUP,
     auto_groups_mode: autoGroupsMode,
     auto_groups: autoGroups,

@@ -21,6 +21,7 @@ import { describe, expect, test } from 'vitest'
 
 import { apiKeySchema, type ApiKey } from '../../types'
 import {
+  buildApiKeyGroupUpdatePayload,
   getApiKeyFormDefaultValues,
   getApiKeyFormSchema,
   transformApiKeyToFormDefaults,
@@ -179,6 +180,59 @@ describe('API key Auto group form mapping', () => {
     expect(result.error.issues[0]?.message).toBe(
       'Auto groups must not contain duplicates'
     )
+  })
+})
+
+describe('API key quick group update payload', () => {
+  test('preserves the full key configuration while leaving Auto state behind', () => {
+    const apiKey: ApiKey = {
+      ...baseApiKey,
+      auto_groups: ['vip'],
+      remain_quota: 123,
+      expired_time: 456,
+      unlimited_quota: false,
+      model_limits_enabled: true,
+      model_limits: 'gpt-4o',
+      allow_ips: '10.0.0.1',
+      allow_user_quota_query: true,
+    }
+
+    const payload = buildApiKeyGroupUpdatePayload(apiKey, 'vip')
+
+    expect(payload).toMatchObject({
+      name: 'test',
+      remain_quota: 123,
+      expired_time: 456,
+      unlimited_quota: false,
+      model_limits_enabled: true,
+      model_limits: 'gpt-4o',
+      allow_ips: '10.0.0.1',
+      allow_user_quota_query: true,
+      group: 'vip',
+    })
+    expect(payload.auto_groups).toEqual([])
+    expect(payload.cross_group_retry).toBe(false)
+  })
+
+  test('keeps the stored Auto order and enables cross-group retry when switching to Auto', () => {
+    const payload = buildApiKeyGroupUpdatePayload(
+      { ...baseApiKey, group: 'default', auto_groups: ['vip', 'default'] },
+      'auto'
+    )
+
+    expect(payload.group).toBe('auto')
+    expect(payload.auto_groups).toEqual(['vip', 'default'])
+    expect(payload.cross_group_retry).toBe(true)
+  })
+
+  test('starts Auto with an empty order when the key has no stored snapshot', () => {
+    const payload = buildApiKeyGroupUpdatePayload(
+      { ...baseApiKey, group: 'default', auto_groups: null },
+      'auto'
+    )
+
+    expect(payload.auto_groups).toEqual([])
+    expect(payload.cross_group_retry).toBe(true)
   })
 })
 

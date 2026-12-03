@@ -50,6 +50,100 @@ export type ApiKeyGroupOption = {
   ratio?: number | string
 }
 
+type ApiKeyGroupCommandListProps = {
+  options: ApiKeyGroupOption[]
+  value?: string
+  onSelect: (value: string) => void
+}
+
+export function ApiKeyGroupCommandList({
+  options,
+  value,
+  onSelect,
+}: ApiKeyGroupCommandListProps) {
+  const { t } = useTranslation()
+  const [searchValue, setSearchValue] = useState('')
+  const shouldReduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+
+  const filteredOptions = useMemo(() => {
+    const search = searchValue.trim().toLowerCase()
+    if (!search) return options
+
+    return options.filter((option) => {
+      const ratioText = String(option.ratio ?? '').toLowerCase()
+      return (
+        option.value.toLowerCase().includes(search) ||
+        option.label.toLowerCase().includes(search) ||
+        option.desc?.toLowerCase().includes(search) ||
+        ratioText.includes(search)
+      )
+    })
+  }, [options, searchValue])
+
+  return (
+    <Command shouldFilter={false}>
+      <CommandInput
+        placeholder={t('Search...')}
+        value={searchValue}
+        onValueChange={setSearchValue}
+      />
+      <CommandList className='max-h-[360px]'>
+        <CommandEmpty>{t('No group found.')}</CommandEmpty>
+        <CommandGroup>
+          {filteredOptions.map((option) => {
+            const isAutoOption = option.value === 'auto'
+
+            return (
+              <CommandItem
+                key={option.value}
+                value={option.value}
+                data-auto-group-effect={isAutoOption ? 'option' : undefined}
+                onSelect={() => onSelect(option.value)}
+                className={cn(
+                  'data-[selected=true]:bg-muted items-start gap-3 rounded-lg px-3 py-3 transition-colors',
+                  isAutoOption &&
+                    cn(
+                      AUTO_GROUP_FRAME_CLASS_NAME,
+                      'border-primary/35 data-[selected=true]:border-primary/55'
+                    )
+                )}
+              >
+                {isAutoOption && (
+                  <AutoGroupFlowBorder
+                    shouldReduceMotion={shouldReduceMotion}
+                  />
+                )}
+                <Check
+                  aria-hidden='true'
+                  className={cn(
+                    'mt-0.5 size-4',
+                    value === option.value ? 'opacity-100' : 'opacity-0'
+                  )}
+                />
+                <span className='min-w-0 flex-1'>
+                  <span className='block truncate font-medium'>
+                    {option.label}
+                  </span>
+                  {option.desc && (
+                    <span className='text-muted-foreground block truncate text-xs'>
+                      {option.desc}
+                    </span>
+                  )}
+                </span>
+                <GroupRatioBadge
+                  ratio={option.ratio}
+                  isAuto={isAutoOption}
+                  shouldReduceMotion={shouldReduceMotion}
+                />
+              </CommandItem>
+            )
+          })}
+        </CommandGroup>
+      </CommandList>
+    </Command>
+  )
+}
+
 type ApiKeyGroupComboboxProps = {
   options: ApiKeyGroupOption[]
   value?: string
@@ -67,30 +161,13 @@ export function ApiKeyGroupCombobox({
 }: ApiKeyGroupComboboxProps) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
-  const [searchValue, setSearchValue] = useState('')
   const shouldReduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const selectedOption = options.find((option) => option.value === value)
   const isAutoSelected = selectedOption?.value === 'auto'
 
-  const filteredOptions = useMemo(() => {
-    const search = searchValue.trim().toLowerCase()
-    if (!search) return options
-
-    return options.filter((option) => {
-      const ratioText = String(option.ratio ?? '').toLowerCase()
-      return (
-        option.value.toLowerCase().includes(search) ||
-        option.label.toLowerCase().includes(search) ||
-        option.desc?.toLowerCase().includes(search) ||
-        ratioText.includes(search)
-      )
-    })
-  }, [options, searchValue])
-
   const handleSelect = (selectedValue: string) => {
     onValueChange(selectedValue)
     setOpen(false)
-    setSearchValue('')
   }
 
   return (
@@ -148,66 +225,11 @@ export function ApiKeyGroupCombobox({
         onTouchMove={(event) => event.stopPropagation()}
         onPointerDown={(event) => event.stopPropagation()}
       >
-        <Command shouldFilter={false}>
-          <CommandInput
-            placeholder={t('Search...')}
-            value={searchValue}
-            onValueChange={setSearchValue}
-          />
-          <CommandList className='max-h-[360px]'>
-            <CommandEmpty>{t('No group found.')}</CommandEmpty>
-            <CommandGroup>
-              {filteredOptions.map((option) => {
-                const isAutoOption = option.value === 'auto'
-
-                return (
-                  <CommandItem
-                    key={option.value}
-                    value={option.value}
-                    data-auto-group-effect={isAutoOption ? 'option' : undefined}
-                    onSelect={() => handleSelect(option.value)}
-                    className={cn(
-                      'data-[selected=true]:bg-muted items-start gap-3 rounded-lg px-3 py-3 transition-colors',
-                      isAutoOption &&
-                        cn(
-                          AUTO_GROUP_FRAME_CLASS_NAME,
-                          'border-primary/35 data-[selected=true]:border-primary/55'
-                        )
-                    )}
-                  >
-                    {isAutoOption && (
-                      <AutoGroupFlowBorder
-                        shouldReduceMotion={shouldReduceMotion}
-                      />
-                    )}
-                    <Check
-                      aria-hidden='true'
-                      className={cn(
-                        'mt-0.5 size-4',
-                        value === option.value ? 'opacity-100' : 'opacity-0'
-                      )}
-                    />
-                    <span className='min-w-0 flex-1'>
-                      <span className='block truncate font-medium'>
-                        {option.label}
-                      </span>
-                      {option.desc && (
-                        <span className='text-muted-foreground block truncate text-xs'>
-                          {option.desc}
-                        </span>
-                      )}
-                    </span>
-                    <GroupRatioBadge
-                      ratio={option.ratio}
-                      isAuto={isAutoOption}
-                      shouldReduceMotion={shouldReduceMotion}
-                    />
-                  </CommandItem>
-                )
-              })}
-            </CommandGroup>
-          </CommandList>
-        </Command>
+        <ApiKeyGroupCommandList
+          options={options}
+          value={value}
+          onSelect={handleSelect}
+        />
       </PopoverContent>
     </Popover>
   )

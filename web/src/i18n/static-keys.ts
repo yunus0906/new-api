@@ -246,6 +246,12 @@ export const STATIC_I18N_KEYS = [
   'Chat',
   'Response',
   'Anthropic',
+  'All vendors',
+  'Domestic models',
+  'Select from the groups available for OpenAI / GPT',
+  'Select from the groups available for Anthropic / Claude',
+  'Includes DeepSeek, Kimi, Zhipu GLM, and MiniMax',
+  'Includes Gemini, Grok, Antigravity, OpenCode, and mixed groups',
   'Gemini',
   'Rerank',
   'Image',
@@ -438,6 +444,12 @@ export const STATIC_I18N_KEYS = [
   'Configuration File',
   'Sync from the public upstream metadata repository.',
   'Upload or reference a local configuration file.',
+
+  // Model status success-rate legend (dynamic labelKey)
+  'Excellent',
+  'Good',
+  'Warning',
+  'Critical',
 
   // Subscription constants (dynamic labelKey)
   'years',
@@ -655,6 +667,7 @@ export const STATIC_I18N_KEYS = [
   'Dashboard',
   'System data statistics',
   'Flow',
+  'Service Status',
   'Flow Filters',
   'Filter the traffic flow view by time range and user.',
   'Requests',
@@ -908,6 +921,9 @@ export const STATIC_I18N_KEYS = [
   'Personal',
   'Administration',
   'System',
+  '1 hour',
+  '24 hours',
+  '7 days',
   '30 days',
   '90 days',
   '180 days',

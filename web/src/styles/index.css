@@ -557,6 +557,121 @@ For commercial licensing, please contact support@quantumnous.com
   }
 }
 
+/* ── Character-level text reveal (SplitText) ── */
+.split-text {
+  --split-text-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.split-text__space {
+  white-space: pre;
+}
+
+.split-text__mask {
+  display: inline-block;
+  vertical-align: bottom;
+}
+
+/* Keep descenders visible while the piece is masked, without changing the
+ * line box height. */
+.split-text__mask.is-masked {
+  overflow: hidden;
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+}
+
+.split-text__piece {
+  display: inline-block;
+  animation-timing-function: var(--split-text-ease);
+  animation-fill-mode: both;
+}
+.split-text__piece[data-effect='rise'] {
+  animation-name: split-text-rise;
+}
+.split-text__piece[data-effect='blur'] {
+  animation-name: split-text-blur;
+}
+.split-text__piece[data-effect='fade'] {
+  animation-name: split-text-fade;
+}
+
+@keyframes split-text-rise {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes split-text-blur {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+@keyframes split-text-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .split-text__piece {
+    animation: none !important;
+  }
+}
+
+/* ── Hero accent line: cool-light gradient + soft glow ── */
+.landing-accent-ink {
+  /* Blue → light violet, dark enough in light mode to clear 3:1 for large text
+   * and auto-brightened in dark mode through `--foreground`. */
+  background-image: linear-gradient(
+    96deg,
+    color-mix(in oklch, var(--chart-1) 82%, var(--foreground)),
+    color-mix(in oklch, var(--chart-3) 85%, var(--foreground))
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 36px color-mix(in oklch, var(--chart-1) 12%, transparent);
+}
+
+.dark .landing-accent-ink {
+  text-shadow: 0 0 44px color-mix(in oklch, var(--chart-1) 26%, transparent);
+}
+
+@keyframes landing-accent-reveal {
+  from {
+    opacity: 0;
+    filter: blur(14px);
+    transform: translateY(0.1em);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+.landing-accent-reveal {
+  animation: landing-accent-reveal 1.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-accent-reveal {
+    animation: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+}
+
 /* Micro-interactions — Vercel-style subtle hover/active feedback */
 @media (prefers-reduced-motion: no-preference) {
   [data-slot='card']:not([data-card-hover='false']) {
@@ -742,6 +857,52 @@ For commercial licensing, please contact support@quantumnous.com
 
 @media (prefers-reduced-motion: reduce) {
   .auto-group-flow-border {
+    display: none;
+  }
+}
+
+/* ── Landing deck ──────────────────────────────────────────────────────────
+ * The home page is two full-height panels over one fixed topography canvas.
+ * `--home-top` is the shared first-baseline offset: both panels start their
+ * title on the same y, so switching panels never shifts the heading. */
+.home-deck {
+  --home-top: clamp(92px, 13vh, 128px);
+}
+
+/* Keeps the terrain from competing with the copy: the left column (where the
+ * headline and actions sit) is washed out, the lower right stays readable. */
+.home-veil {
+  background:
+    linear-gradient(to right, var(--topo-veil) 0%, transparent 58%),
+    linear-gradient(to bottom, var(--topo-veil) 0%, transparent 42%);
+}
+
+@media (max-width: 768px) {
+  .home-veil {
+    background: linear-gradient(
+      to bottom,
+      var(--topo-veil) 0%,
+      transparent 55%
+    );
+  }
+}
+
+/* Panels scroll inside themselves on md+, so content can slide under the
+ * transparent public header. Fade the top edge to the page background. */
+.home-top-fade {
+  height: 6rem;
+  background: linear-gradient(
+    to bottom,
+    var(--background) 0%,
+    var(--background) 54%,
+    transparent 100%
+  );
+}
+
+@media print {
+  .home-topography,
+  .home-veil,
+  .home-top-fade {
     display: none;
   }
 }
