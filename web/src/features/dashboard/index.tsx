@@ -115,6 +115,22 @@ const LazyFlowCharts = lazy(() =>
   }))
 )
 
+const LazyModelStatusPage = lazy(() =>
+  import('@/features/model-status').then((m) => ({
+    default: m.ModelStatusPage,
+  }))
+)
+
+function ModelStatusFallback() {
+  return (
+    <div className='space-y-3 rounded-lg border p-4'>
+      <Skeleton className='h-5 w-40' />
+      <Skeleton className='h-24 w-full' />
+      <Skeleton className='h-64 w-full' />
+    </div>
+  )
+}
+
 function LogStatCardsFallback() {
   return (
     <div className='overflow-hidden rounded-lg border'>
@@ -190,6 +206,9 @@ const SECTION_META: Record<DashboardSectionId, { titleKey: string }> = {
   },
   flow: {
     titleKey: 'Flow',
+  },
+  status: {
+    titleKey: 'Service Status',
   },
   users: {
     titleKey: 'User Analytics',
@@ -413,6 +432,13 @@ export function Dashboard() {
                   filters={modelFilters}
                   sensitiveVisible={flowSensitiveVisible}
                 />
+              </Suspense>
+            </FadeIn>
+          )}
+          {activeSection === 'status' && (
+            <FadeIn>
+              <Suspense fallback={<ModelStatusFallback />}>
+                <LazyModelStatusPage />
               </Suspense>
             </FadeIn>
           )}

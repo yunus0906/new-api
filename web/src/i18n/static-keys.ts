@@ -445,6 +445,12 @@ export const STATIC_I18N_KEYS = [
   'Sync from the public upstream metadata repository.',
   'Upload or reference a local configuration file.',
 
+  // Model status success-rate legend (dynamic labelKey)
+  'Excellent',
+  'Good',
+  'Warning',
+  'Critical',
+
   // Subscription constants (dynamic labelKey)
   'years',
   'months',
@@ -661,6 +667,7 @@ export const STATIC_I18N_KEYS = [
   'Dashboard',
   'System data statistics',
   'Flow',
+  'Service Status',
   'Flow Filters',
   'Filter the traffic flow view by time range and user.',
   'Requests',
@@ -914,6 +921,9 @@ export const STATIC_I18N_KEYS = [
   'Personal',
   'Administration',
   'System',
+  '1 hour',
+  '24 hours',
+  '7 days',
   '30 days',
   '90 days',
   '180 days',
